@@ -66,11 +66,47 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  Future<ApiResult<void>> register(String email, String password) async {
+  Future<ApiResult<void>> requestPasswordReset(String email) async {
+    try {
+      await ref.read(authApiProvider).requestPasswordReset(email);
+      return const ApiResult.success(null);
+    } catch (error) {
+      return ApiResult.failure(ref.read(dioClientProvider).failureFrom(error));
+    }
+  }
+
+  Future<ApiResult<void>> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      await ref.read(authApiProvider).resetPassword(
+            email: email,
+            code: code,
+            newPassword: newPassword,
+          );
+      return const ApiResult.success(null);
+    } catch (error) {
+      return ApiResult.failure(ref.read(dioClientProvider).failureFrom(error));
+    }
+  }
+
+  Future<ApiResult<void>> register({
+    required String nom,
+    required String telephone,
+    required String email,
+    required String password,
+  }) async {
     state = const AuthState(loading: true);
     try {
       final response =
-          await ref.read(authApiProvider).register(email, password);
+          await ref.read(authApiProvider).register(
+                nom: nom,
+                telephone: telephone,
+                email: email,
+                motDePasse: password,
+              );
       await ref
           .read(storageProvider)
           .saveSession(response.token, response.user);
@@ -103,6 +139,7 @@ class AuthController extends Notifier<AuthState> {
   Future<ApiResult<UserModel>> updateProfile({
     String? nom,
     String? prenom,
+    String? telephone,
     double? poids,
     double? taille,
   }) async {
@@ -110,6 +147,7 @@ class AuthController extends Notifier<AuthState> {
       final response = await ref.read(authApiProvider).updateProfile({
         if (nom != null) 'nom': nom,
         if (prenom != null) 'prenom': prenom,
+        if (telephone != null) 'telephone': telephone,
         if (poids != null) 'poids': poids,
         if (taille != null) 'taille': taille,
       });

@@ -14,6 +14,8 @@ import userRoutes from "./routes/userRoutes.js";
 import exerciceRoutes from "./routes/exerciceRoutes.js";
 import programmeRoutes from "./routes/programmeRoutes.js";
 import seanceRoutes from "./routes/seanceRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import { ensureDefaultAdmin } from "./utils/ensureDefaultAdmin.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,8 +36,16 @@ app.use(
 
 app.use(express.json());
 
-// 2. Connexion MongoDB au démarrage
-connectDB();
+// Connexion et création idempotente du compte admin initial.
+const startupReady = connectDB().then(() => ensureDefaultAdmin());
+startupReady.catch((error) => {
+  console.error("❌ Initialisation MongoDB/admin impossible :", error.message);
+});
+app.use((req, res, next) => {
+  startupReady.then(() => next()).catch(() => {
+    res.status(503).json({ message: "Base de données indisponible." });
+  });
+});
 
 // 3. Chargement du catalogue d'exercices en mémoire
 try {
@@ -53,6 +63,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/exercices", exerciceRoutes);
 app.use("/api/programmes", programmeRoutes);
 app.use("/api/seances", seanceRoutes);
+app.use("/api/admin", adminRoutes);
 
 // 5. Swagger
 try {

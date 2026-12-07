@@ -10,6 +10,7 @@
   ],
   "tags": [
     { "name": "Auth", "description": "Authentification et gestion du profil" },
+    { "name": "Admin", "description": "Console administrateur FitTrack" },
     { "name": "Exercices", "description": "Catalogue statique d'exercices" },
     { "name": "Programmes", "description": "Programmes d'entraînement" },
     { "name": "Seances", "description": "Séances réalisées" },
@@ -32,6 +33,7 @@
           "email": { "type": "string", "example": "farid@example.com" },
           "nom": { "type": "string", "example": "Dossou" },
           "prenom": { "type": "string", "example": "Farid" },
+          "telephone": { "type": "string", "example": "+229 01 23 45 67 89" },
           "poids": { "type": "number", "example": 78.5 },
           "taille": { "type": "number", "example": 1.78 },
           "createdAt": { "type": "string", "format": "date-time" },
@@ -48,10 +50,36 @@
       },
       "RegisterInput": {
         "type": "object",
+        "required": ["nom", "telephone", "email", "motDePasse"],
+        "properties": {
+          "nom": { "type": "string", "example": "Farid Dossou" },
+          "telephone": { "type": "string", "example": "+229 01 23 45 67 89" },
+          "email": { "type": "string", "example": "farid@example.com" },
+          "motDePasse": { "type": "string", "example": "motdepasse123" }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
         "required": ["email", "motDePasse"],
         "properties": {
           "email": { "type": "string", "example": "farid@example.com" },
           "motDePasse": { "type": "string", "example": "motdepasse123" }
+        }
+      },
+      "ForgotPasswordInput": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "farid@example.com" }
+        }
+      },
+      "ResetPasswordInput": {
+        "type": "object",
+        "required": ["email", "code", "newPassword"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "farid@example.com" },
+          "code": { "type": "string", "pattern": "^[0-9]{6}$", "example": "042381" },
+          "newPassword": { "type": "string", "minLength": 8, "example": "nouveauMotDePasse123" }
         }
       },
       "ProfileUpdateInput": {
@@ -59,6 +87,7 @@
         "properties": {
           "nom": { "type": "string", "example": "Dossou" },
           "prenom": { "type": "string", "example": "Farid" },
+          "telephone": { "type": "string", "example": "+229 01 23 45 67 89" },
           "poids": { "type": "number", "example": 76.2 },
           "taille": { "type": "number", "example": 1.78 }
         }
@@ -283,7 +312,7 @@
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/RegisterInput" } }
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginInput" } }
           }
         },
         "responses": {
@@ -292,6 +321,44 @@
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuthResponse" } } }
           },
           "401": { "description": "Identifiants invalides", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Envoyer un code de réinitialisation par e-mail",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ForgotPasswordInput" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Code envoyé, valable 10 minutes" },
+          "404": { "description": "Adresse absente de la base" },
+          "429": { "description": "Délai avant renvoi non écoulé" },
+          "503": { "description": "Échec de l’envoi par e-mail" }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Mettre à jour le mot de passe après vérification du code",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ResetPasswordInput" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Mot de passe mis à jour" },
+          "400": { "description": "Code incorrect, expiré ou données invalides" },
+          "404": { "description": "Adresse absente de la base" },
+          "429": { "description": "Nombre maximal de tentatives atteint" }
         }
       }
     },
@@ -317,6 +384,48 @@
           "200": { "description": "Profil mis à jour", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuthResponse" } } } },
           "401": { "description": "Non authentifié" }
         }
+      }
+    },
+    "/admin/login": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Connexion à la console administrateur",
+        "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["username", "password"], "properties": { "username": { "type": "string" }, "password": { "type": "string", "format": "password" } } } } } },
+        "responses": {
+          "200": { "description": "Jeton admin et indicateur de changement obligatoire du mot de passe initial" },
+          "401": { "description": "Identifiants incorrects" }
+        }
+      }
+    },
+    "/admin/password": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Changer le mot de passe administrateur",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["currentPassword", "newPassword"], "properties": { "currentPassword": { "type": "string", "format": "password" }, "newPassword": { "type": "string", "format": "password", "minLength": 12 } } } } } },
+        "responses": { "200": { "description": "Mot de passe changé" }, "403": { "description": "Compte non administrateur" } }
+      }
+    },
+    "/admin/stats": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Statistiques de la plateforme FitTrack",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Inscriptions, séances validées, programmes actifs, objectifs et tendance sur 7 jours" }, "403": { "description": "Accès administrateur requis" } }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Lister les utilisateurs inscrits (admin seulement)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50 } },
+          { "name": "search", "in": "query", "schema": { "type": "string", "maxLength": 100 } }
+        ],
+        "responses": { "200": { "description": "Liste paginée des comptes sans données de mot de passe" }, "403": { "description": "Accès administrateur requis" } }
       }
     },
     "/exercices": {

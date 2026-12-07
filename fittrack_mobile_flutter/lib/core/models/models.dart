@@ -32,6 +32,7 @@ class UserModel {
     required this.email,
     this.nom,
     this.prenom,
+    this.telephone,
     this.poids,
     this.taille,
     this.historiquePoids = const [],
@@ -42,6 +43,7 @@ class UserModel {
   final String email;
   final String? nom;
   final String? prenom;
+  final String? telephone;
   final double? poids;
   final double? taille;
   final List<PoidsEntreeModel> historiquePoids;
@@ -52,6 +54,7 @@ class UserModel {
         email: _string(json['email']),
         nom: json['nom']?.toString(),
         prenom: json['prenom']?.toString(),
+        telephone: json['telephone']?.toString(),
         poids: (json['poids'] as num?)?.toDouble(),
         taille: (json['taille'] as num?)?.toDouble(),
         historiquePoids: (json['historiquePoids'] as List? ?? const [])
@@ -65,6 +68,7 @@ class UserModel {
         'email': email,
         if (nom != null) 'nom': nom,
         if (prenom != null) 'prenom': prenom,
+        if (telephone != null) 'telephone': telephone,
         if (poids != null) 'poids': poids,
         if (taille != null) 'taille': taille,
         'historiquePoids': historiquePoids.map((e) => e.toJson()).toList(),

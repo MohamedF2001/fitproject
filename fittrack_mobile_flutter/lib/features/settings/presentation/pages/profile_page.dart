@@ -20,6 +20,7 @@ class ProfilePage extends ConsumerStatefulWidget {
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   final _first = TextEditingController();
   final _last = TextEditingController();
+  final _telephone = TextEditingController();
   final _weight = TextEditingController();
   final _height = TextEditingController();
   bool _filled = false;
@@ -29,6 +30,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   void dispose() {
     _first.dispose();
     _last.dispose();
+    _telephone.dispose();
     _weight.dispose();
     _height.dispose();
     super.dispose();
@@ -39,15 +41,30 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     _filled = true;
     _first.text = user.prenom ?? '';
     _last.text = user.nom ?? '';
+    _telephone.text = user.telephone ?? '';
     _weight.text = user.poids?.toString() ?? '';
     _height.text = user.taille?.toString() ?? '';
   }
 
   Future<void> _save() async {
+    final phone = _telephone.text.trim();
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    if (phone.isNotEmpty &&
+        (phone.length > 25 ||
+            digits.length < 7 ||
+            digits.length > 15 ||
+            !RegExp(r'^\+?[\d\s().-]+$').hasMatch(phone))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Numéro de téléphone invalide')),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
     final result = await ref.read(authProvider.notifier).updateProfile(
           prenom: _first.text.trim(),
           nom: _last.text.trim(),
+          telephone: _telephone.text.trim(),
           poids: double.tryParse(_weight.text),
           taille: double.tryParse(_height.text),
         );
@@ -373,6 +390,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _telephone,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'Numéro de téléphone',
+                    hintText: '+229 01 23 45 67 89',
+                    prefixIcon: Icon(Icons.phone_outlined),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Row(
