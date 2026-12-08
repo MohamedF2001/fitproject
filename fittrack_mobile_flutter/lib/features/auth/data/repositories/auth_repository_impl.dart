@@ -10,8 +10,17 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserEntity> login(String email, String password) async =>
       (await remote.login(email, password)).user.toEntity();
   @override
-  Future<UserEntity> register(String email, String password) async =>
-      (await remote.register(email, password)).user.toEntity();
+  Future<UserEntity> register({
+    required String nom,
+    required String telephone,
+    required String email,
+    required String password,
+  }) async => (await remote.register(
+        nom: nom,
+        telephone: telephone,
+        email: email,
+        password: password,
+      )).user.toEntity();
   @override
   Future<UserEntity> profile() async => (await remote.profile()).toEntity();
   @override

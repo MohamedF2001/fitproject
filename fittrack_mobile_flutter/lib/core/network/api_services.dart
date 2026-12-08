@@ -15,10 +15,20 @@ Map<String, dynamic> _resource(dynamic body, String key) {
 class AuthApiService {
   AuthApiService(this._dio);
   final Dio _dio;
-  Future<AuthResponseModel> register(String email, String motDePasse) async {
+  Future<AuthResponseModel> register({
+    required String nom,
+    required String telephone,
+    required String email,
+    required String motDePasse,
+  }) async {
     final response = await _dio.post(
       '/auth/register',
-      data: {'email': email, 'motDePasse': motDePasse},
+      data: {
+        'nom': nom,
+        'telephone': telephone,
+        'email': email,
+        'motDePasse': motDePasse,
+      },
     );
     return AuthResponseModel.fromJson(_map(_body(response)));
   }
@@ -29,6 +39,21 @@ class AuthApiService {
       data: {'email': email, 'motDePasse': motDePasse},
     );
     return AuthResponseModel.fromJson(_map(_body(response)));
+  }
+
+  Future<void> requestPasswordReset(String email) async {
+    await _dio.post('/auth/forgot-password', data: {'email': email});
+  }
+
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _dio.post(
+      '/auth/reset-password',
+      data: {'email': email, 'code': code, 'newPassword': newPassword},
+    );
   }
 
   Future<UserModel> profile() async =>

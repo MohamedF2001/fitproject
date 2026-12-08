@@ -7,6 +7,7 @@ import '../../core/providers/app_providers.dart';
 import '../../features/achievements/presentation/pages/achievements_page.dart';
 import '../../features/achievements/presentation/pages/success_page.dart';
 import '../../features/auth/presentation/pages/auth_pages.dart';
+import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/exercises/presentation/pages/exercises_page.dart';
 import '../../features/goals/presentation/pages/goals_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
@@ -45,12 +46,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/splash',
         '/login',
         '/register',
+        '/forgot-password',
         '/exercises',
         '/onboarding',
       };
       final location = state.matchedLocation;
       final isAuthPage = location == '/login' ||
           location == '/register' ||
+          location == '/forgot-password' ||
           location == '/onboarding';
       final auth = ref.read(authProvider);
 
@@ -89,6 +92,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
       GoRoute(path: '/register', builder: (_, __) => const RegisterPage()),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (_, __) => const ForgotPasswordPage(),
+      ),
       GoRoute(
         path: '/complete-profile',
         builder: (_, __) => const ProfilePage(forceComplete: true),

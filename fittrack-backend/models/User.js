@@ -23,6 +23,47 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    telephone: {
+      type: String,
+      default: null,
+      trim: true,
+    },
+    username: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      unique: true,
+      sparse: true,
+    },
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+    },
+    mustChangePassword: {
+      type: Boolean,
+      default: false,
+    },
+    passwordResetTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    passwordResetExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    passwordResetAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+    passwordResetSentAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
     poids: {
       type: Number,
       default: null,

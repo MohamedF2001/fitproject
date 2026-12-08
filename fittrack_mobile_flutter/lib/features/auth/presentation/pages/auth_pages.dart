@@ -16,6 +16,8 @@ class _FormPage extends ConsumerStatefulWidget {
 
 class _FormPageState extends ConsumerState<_FormPage> {
   final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _telephone = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
@@ -25,6 +27,8 @@ class _FormPageState extends ConsumerState<_FormPage> {
 
   @override
   void dispose() {
+    _name.dispose();
+    _telephone.dispose();
     _email.dispose();
     _password.dispose();
     _confirmPassword.dispose();
@@ -36,7 +40,12 @@ class _FormPageState extends ConsumerState<_FormPage> {
     setState(() => _busy = true);
     final auth = ref.read(authProvider.notifier);
     final result = widget.register
-        ? await auth.register(_email.text.trim(), _password.text)
+        ? await auth.register(
+            nom: _name.text.trim(),
+            telephone: _telephone.text.trim(),
+            email: _email.text.trim(),
+            password: _password.text,
+          )
         : await auth.login(_email.text.trim(), _password.text);
     if (!mounted) return;
     setState(() => _busy = false);
@@ -103,6 +112,54 @@ class _FormPageState extends ConsumerState<_FormPage> {
                         padding: const EdgeInsets.all(14),
                         child: Column(
                           children: [
+                            if (widget.register) ...[
+                              TextFormField(
+                                controller: _name,
+                                textCapitalization: TextCapitalization.words,
+                                style: const TextStyle(fontSize: 13),
+                                decoration: const InputDecoration(
+                                  labelText: 'Nom complet',
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  prefixIcon: Icon(Icons.badge_outlined, size: 18),
+                                ),
+                                validator: (value) => value == null || value.trim().isEmpty
+                                    ? 'Nom requis'
+                                    : null,
+                              ),
+                              const SizedBox(height: 10),
+                              TextFormField(
+                                controller: _telephone,
+                                keyboardType: TextInputType.phone,
+                                style: const TextStyle(fontSize: 13),
+                                decoration: const InputDecoration(
+                                  labelText: 'Numéro de téléphone',
+                                  hintText: '+229 01 23 45 67 89',
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  prefixIcon: Icon(Icons.phone_outlined, size: 18),
+                                ),
+                                validator: (value) {
+                                  final phone = value?.trim() ?? '';
+                                  final digits = phone.replaceAll(RegExp(r'\D'), '');
+                                  if (phone.isEmpty) return 'Numéro requis';
+                                  if (phone.length > 25 ||
+                                      digits.length < 7 ||
+                                      digits.length > 15 ||
+                                      !RegExp(r'^\+?[\d\s().-]+$').hasMatch(phone)) {
+                                    return 'Numéro de téléphone invalide';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 10),
+                            ],
                             TextFormField(
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,
@@ -166,6 +223,16 @@ class _FormPageState extends ConsumerState<_FormPage> {
                                       ? null
                                       : '6 caractères minimum',
                             ),
+                            if (!widget.register)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: _busy
+                                      ? null
+                                      : () => context.go('/forgot-password'),
+                                  child: const Text('Mot de passe oublié ?'),
+                                ),
+                              ),
                             if (widget.register) ...[
                               const SizedBox(height: 10),
                               TextFormField(

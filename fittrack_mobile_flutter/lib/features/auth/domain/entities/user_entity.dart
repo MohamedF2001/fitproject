@@ -6,12 +6,14 @@ class UserEntity {
       required this.email,
       this.nom,
       this.prenom,
+      this.telephone,
       this.poids,
       this.taille});
   final String id;
   final String email;
   final String? nom;
   final String? prenom;
+  final String? telephone;
   final double? poids;
   final double? taille;
   bool get isComplete =>
@@ -27,6 +29,7 @@ extension UserModelMapper on UserModel {
       email: email,
       nom: nom,
       prenom: prenom,
+      telephone: telephone,
       poids: poids,
       taille: taille);
 }
@@ -37,6 +40,7 @@ extension UserEntityMapper on UserEntity {
       email: email,
       nom: nom,
       prenom: prenom,
+      telephone: telephone,
       poids: poids,
       taille: taille);
 }

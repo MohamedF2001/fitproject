@@ -7,7 +7,13 @@ class AppConstants {
   static const activeProgramCacheKey = 'active_program';
   static const weightHistoryKey = 'weight_history';
   static const profileCompletePath = '/complete-profile';
-  static const publicPaths = ['/splash', '/login', '/register', '/exercises'];
+  static const publicPaths = [
+    '/splash',
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/exercises',
+  ];
 }
 
 const weekDays = <String>[
