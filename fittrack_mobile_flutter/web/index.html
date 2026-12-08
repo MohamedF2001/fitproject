@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html>
 <head>
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="FitTrack - Application de suivi d'entraînement et fitness">
-  <meta name="theme-color" content="#0d0f12">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
   <!-- iOS meta tags & icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,544 +18,392 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>FitTrack - Installation Obligatoire</title>
+  <title>FitTrack</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Google Fonts Poppins -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
   <style>
-    :root {
-      --bg-dark: #0d0f12;
-      --card-bg: rgba(22, 27, 34, 0.85);
-      --card-border: rgba(0, 240, 255, 0.2);
-      --neon-cyan: #00F0FF;
-      --neon-lime: #39FF14;
-      --neon-purple: #8A2BE2;
-      --text-main: #FFFFFF;
-      --text-muted: #9AA0A6;
-      --gradient-volt: linear-gradient(135deg, #00F0FF 0%, #39FF14 100%);
-      --glow-cyan: 0 0 25px rgba(0, 240, 255, 0.45);
-      --glow-lime: 0 0 25px rgba(57, 255, 20, 0.45);
-    }
-
-    * {
-      box-sizing: border-box;
+    html, body {
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
       width: 100%;
       height: 100%;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
-      overflow-y: auto;
+      background-color: #121212;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* Fullscreen PWA Lock Overlay */
-    #pwa-lock-screen {
+    /* PWA Install Modal Overlay */
+    #pwa-modal-overlay {
       display: none;
       position: fixed;
       top: 0;
       left: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      background: radial-gradient(circle at 50% 15%, rgba(0, 240, 255, 0.12) 0%, rgba(13, 15, 18, 0.98) 70%);
-      z-index: 999999;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
+      z-index: 10000;
+      align-items: flex-end;
       justify-content: center;
-      align-items: center;
-      padding: 20px;
+    }
+    @media (min-width: 600px) {
+      #pwa-modal-overlay {
+        align-items: center;
+      }
+    }
+
+    #pwa-modal-card {
+      background: #1a1a1a;
+      color: #fff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
       overflow-y: auto;
+      border-radius: 24px 24px 0 0;
+      padding: 24px;
+      box-sizing: border-box;
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.6);
+      animation: slideUp 0.3s ease-out;
+    }
+    @media (min-width: 600px) {
+      #pwa-modal-card {
+        border-radius: 24px;
+      }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
 
-    .glass-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 28px;
-      padding: 32px 24px;
-      width: 100%;
-      max-width: 440px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), var(--glow-cyan);
+    .pwa-header {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      position: relative;
-      animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      justify-content: space-between;
+      margin-bottom: 16px;
     }
-
-    @keyframes fadeInScale {
-      0% {
-        opacity: 0;
-        transform: scale(0.92) translateY(20px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+    .pwa-app-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-
-    /* Logo Badge */
-    .app-logo-wrapper {
-      position: relative;
-      width: 90px;
-      height: 90px;
-      margin-bottom: 20px;
-    }
-
-    .app-logo-pulse {
-      position: absolute;
-      inset: -6px;
-      border-radius: 26px;
-      background: var(--gradient-volt);
-      filter: blur(12px);
-      opacity: 0.6;
-      animation: pulseGlow 3s infinite alternate;
-    }
-
-    @keyframes pulseGlow {
-      0% { opacity: 0.35; transform: scale(0.96); }
-      100% { opacity: 0.75; transform: scale(1.05); }
-    }
-
-    .app-logo-img {
-      position: relative;
-      width: 90px;
-      height: 90px;
-      border-radius: 22px;
+    .pwa-app-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
       object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      background: #2a2a2a;
     }
-
-    /* Titles and badges */
-    .badge-pwa {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0, 240, 255, 0.12);
-      border: 1px solid rgba(0, 240, 255, 0.4);
-      color: var(--neon-cyan);
-      padding: 5px 14px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--neon-lime);
-      box-shadow: 0 0 8px var(--neon-lime);
-      animation: blink 1.4s infinite;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
-    .title {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.25;
-      margin-bottom: 10px;
-      background: linear-gradient(180deg, #FFFFFF 30%, #A5B4FC 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle {
-      font-size: 13.5px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 24px;
-      font-weight: 400;
-    }
-
-    /* Kinetic Volt Button */
-    .btn-install {
-      width: 100%;
-      padding: 16px 24px;
-      background: var(--gradient-volt);
-      color: #0d0f12;
-      border: none;
-      border-radius: 16px;
-      font-size: 16px;
+    .pwa-title-group h2 {
+      margin: 0;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: 0.5px;
+      color: #fff;
+    }
+    .pwa-title-group p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: #aaa;
+    }
+    .pwa-close-btn {
+      background: #2a2a2a;
+      border: none;
+      color: #aaa;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      box-shadow: var(--glow-cyan), 0 10px 25px rgba(0, 240, 255, 0.3);
-      transition: all 0.25s ease;
-      position: relative;
-      overflow: hidden;
     }
+    .pwa-close-btn:hover { background: #3a3a3a; color: #fff; }
 
-    .btn-install:active {
-      transform: scale(0.97);
-      box-shadow: 0 4px 15px rgba(0, 240, 255, 0.4);
-    }
-
-    .btn-install svg {
-      width: 20px;
-      height: 20px;
-      fill: #0d0f12;
-    }
-
-    /* iOS Guide Box */
-    .ios-guide-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 18px 16px;
-      width: 100%;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .ios-step {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-      color: #e2e8f0;
-    }
-
-    .ios-step-num {
-      width: 28px;
-      height: 28px;
-      min-width: 28px;
-      border-radius: 50%;
-      background: rgba(0, 240, 255, 0.15);
-      border: 1px solid var(--neon-cyan);
-      color: var(--neon-cyan);
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-    }
-
-    .ios-icon-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-      color: #fff;
-      margin: 0 4px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .arrow-pointer-ios {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      color: var(--neon-cyan);
-      font-size: 11px;
-      font-weight: 600;
-      animation: floatDown 1.5s infinite ease-in-out;
-    }
-
-    @keyframes floatDown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(8px); }
-    }
-
-    /* Success / Installed State */
-    .success-container {
+    /* In-app browser warning */
+    #pwa-webview-warning {
       display: none;
-      flex-direction: column;
-      align-items: center;
-      animation: fadeInScale 0.5s ease;
+      background: rgba(255, 152, 0, 0.15);
+      border: 1px solid rgba(255, 152, 0, 0.4);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #ffb74d;
+      line-height: 1.4;
+    }
+    #pwa-webview-warning strong { color: #ffa726; }
+    .pwa-copy-btn {
+      background: #333;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+      cursor: pointer;
     }
 
-    .success-icon-wrapper {
-      width: 72px;
-      height: 72px;
+    /* Tabs */
+    .pwa-tabs {
+      display: flex;
+      background: #262626;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+    .pwa-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      background: transparent;
+      border: none;
+      color: #888;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pwa-tab.active {
+      background: #ff5722;
+      color: #fff;
+    }
+
+    /* Steps */
+    .pwa-steps {
+      display: none;
+    }
+    .pwa-steps.active {
+      display: block;
+    }
+    .pwa-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .pwa-step-badge {
+      background: #ff5722;
+      color: white;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      background: rgba(57, 255, 20, 0.15);
-      border: 2px solid var(--neon-lime);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
-      box-shadow: var(--glow-lime);
+      font-size: 13px;
+      font-weight: bold;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .pwa-step-text {
+      margin: 0;
+      font-size: 14px;
+      color: #ddd;
+      line-height: 1.4;
+    }
+    .pwa-step-text strong {
+      color: #fff;
     }
 
-    .success-icon-wrapper svg {
-      width: 36px;
-      height: 36px;
-      fill: var(--neon-lime);
-    }
-
-    .features-list {
+    /* Footer buttons */
+    .pwa-actions {
+      margin-top: 24px;
       display: flex;
-      justify-content: space-around;
-      width: 100%;
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 11px;
-      color: var(--text-muted);
+      gap: 12px;
     }
+    .pwa-btn-primary {
+      flex: 1;
+      background: #ccff00;
+      color: #121212;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .pwa-btn-primary:hover { background: #b8e600; }
 
-    .feature-item {
+    /* Floating trigger button to open guide if closed */
+    #pwa-open-guide-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #ccff00;
+      color: #121212;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      box-shadow: 0 4px 15px rgba(204,255,0,0.4);
+      z-index: 9999;
+      cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 4px;
-    }
-
-    .feature-item svg {
-      width: 18px;
-      height: 18px;
-      fill: var(--neon-cyan);
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
 
-  <!-- Fullscreen Mandatory Installation Lock Screen -->
-  <div id="pwa-lock-screen">
-    <div class="glass-card">
+  <!-- Floating Help Button -->
+  <button id="pwa-open-guide-btn" title="Installer l'application">📥</button>
 
-      <!-- Default installation prompt block -->
-      <div id="prompt-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
-        <div class="app-logo-wrapper">
-          <div class="app-logo-pulse"></div>
-          <img class="app-logo-img" src="icons/Icon-192.png" alt="FitTrack Logo" onerror="this.src='favicon.png'">
-        </div>
-
-        <div class="badge-pwa">
-          <span class="badge-dot"></span>
-          Application Dédiée
-        </div>
-
-        <h1 class="title">FitTrack Mobile</h1>
-        <p class="subtitle">
-          Pour une expérience optimale sans latence, FitTrack doit être <b>ajoutée à votre écran d'accueil</b> avant de pouvoir être lancée.
-        </p>
-
-        <!-- Android / Chrome Native Button -->
-        <div id="android-install-area" style="width: 100%; display: none;">
-          <button id="pwa-install-btn" class="btn-install">
-            <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
-            Ajouter à l'écran d'accueil
-          </button>
-        </div>
-
-        <!-- iOS Safari Instructions -->
-        <div id="ios-install-area" style="width: 100%; display: none;">
-          <div class="ios-guide-box">
-            <div class="ios-step">
-              <span class="ios-step-num">1</span>
-              <span>Touchez le bouton <b>Partager</b> <span class="ios-icon-badge">⎋</span> en bas de Safari.</span>
-            </div>
-            <div class="ios-step">
-              <span class="ios-step-num">2</span>
-              <span>Défilez vers le bas et sélectionnez <span class="ios-icon-badge">Sur l'écran d'accueil ⊞</span>.</span>
-            </div>
-            <div class="ios-step">
-              <span class="ios-step-num">3</span>
-              <span>Appuyez sur <b>Ajouter</b> en haut à droite.</span>
-            </div>
-          </div>
-          <div class="arrow-pointer-ios">
-            <span>👇 Touchez Partager ci-dessous</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+  <!-- PWA Install Modal -->
+  <div id="pwa-modal-overlay">
+    <div id="pwa-modal-card">
+      <div class="pwa-header">
+        <div class="pwa-app-info">
+          <img src="icons/Icon-192.png" alt="FitTrack Logo" class="pwa-app-icon">
+          <div class="pwa-title-group">
+            <h2>INSTALLER FITTRACK</h2>
+            <p>Accès direct, plein écran, hors-ligne.</p>
           </div>
         </div>
+        <button class="pwa-close-btn" id="pwa-modal-close">✕</button>
+      </div>
 
-        <!-- Desktop / Other browsers Fallback -->
-        <div id="generic-install-area" style="width: 100%; display: none;">
-          <div class="ios-guide-box" style="text-align: center;">
-            <p style="font-size: 13px; color: #e2e8f0;">
-              Ouvrez le menu de votre navigateur (les <b>3 points ⋮</b> ou l'icône dans la barre d'adresse) et cliquez sur <b>« Installer l'application FitTrack »</b>.
-            </p>
-          </div>
+      <!-- In-app webview warning -->
+      <div id="pwa-webview-warning">
+        ⚠️ <strong>Navigateur in-app détecté (Insta, Snapchat, etc.)</strong><br>
+        Impossible d'installer depuis ici. Touchez <strong>⋯</strong> ou <strong>⋮</strong> puis <strong>« Ouvrir dans Safari / Chrome »</strong>.
+        <br>
+        <button class="pwa-copy-btn" id="pwa-copy-link">📋 Copier le lien</button>
+      </div>
+
+      <!-- Platform Tabs -->
+      <div class="pwa-tabs">
+        <button class="pwa-tab active" data-target="ios-steps">🍏 iPhone</button>
+        <button class="pwa-tab" data-target="android-steps">🤖 Android</button>
+      </div>
+
+      <!-- iOS Steps -->
+      <div id="ios-steps" class="pwa-steps active">
+        <div class="pwa-step">
+          <div class="pwa-step-badge">1</div>
+          <p class="pwa-step-text">Dans <strong>Safari</strong>, touche le bouton <strong>Partager</strong> en bas de l'écran.</p>
         </div>
-
-        <div class="features-list">
-          <div class="feature-item">
-            <svg viewBox="0 0 24 24"><path d="M13 2.05v3.03c3.39.49 6 3.39 6 6.92 0 .9-.18 1.75-.48 2.54l2.6 1.53c.56-1.24.88-2.62.88-4.07 0-5.18-3.95-9.45-9-9.95zM12 19c-3.87 0-7-3.13-7-7 0-3.53 2.61-6.43 6-6.92V2.05c-5.06.5-9 4.76-9 9.95 0 5.52 4.47 10 9.99 10 3.31 0 6.24-1.61 8.01-4.09l-2.49-1.46C16.29 18.04 14.28 19 12 19z"/></svg>
-            <span>Plein Écran</span>
-          </div>
-          <div class="feature-item">
-            <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
-            <span>Performance</span>
-          </div>
-          <div class="feature-item">
-            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-            <span>Sécurisé</span>
-          </div>
+        <div class="pwa-step">
+          <div class="pwa-step-badge">2</div>
+          <p class="pwa-step-text">Fais défiler et touche <strong>« Sur l'écran d'accueil »</strong>.</p>
+        </div>
+        <div class="pwa-step">
+          <div class="pwa-step-badge">3</div>
+          <p class="pwa-step-text">Touche <strong>« Ajouter »</strong> en haut à droite.</p>
+        </div>
+        <div class="pwa-step">
+          <div class="pwa-step-badge">4</div>
+          <p class="pwa-step-text">C'est fait ! Ouvre <strong>FitTrack</strong> depuis ton écran d'accueil comme une vraie application.</p>
         </div>
       </div>
 
-      <!-- Installation Finished / Success State -->
-      <div id="success-container" class="success-container">
-        <div class="success-icon-wrapper">
-          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      <!-- Android Steps -->
+      <div id="android-steps" class="pwa-steps">
+        <div class="pwa-step">
+          <div class="pwa-step-badge">1</div>
+          <p class="pwa-step-text">Dans <strong>Chrome</strong>, touche le menu <strong>⋮</strong> en haut à droite.</p>
         </div>
-        <h2 class="title" style="font-size: 20px;">Installation Réussie !</h2>
-        <p class="subtitle" style="margin-bottom: 20px;">
-          FitTrack est maintenant installée sur votre téléphone.<br><br>
-          <strong style="color: var(--neon-cyan);">Ouvrez l'icône FitTrack sur votre écran d'accueil</strong> pour débuter votre entraînement.
-        </p>
-        <button id="pwa-close-tab-btn" class="btn-install" style="background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: none;">
-          Quitter le navigateur
-        </button>
+        <div class="pwa-step">
+          <div class="pwa-step-badge">2</div>
+          <p class="pwa-step-text">Touche <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</p>
+        </div>
+        <div class="pwa-step">
+          <div class="pwa-step-badge">3</div>
+          <p class="pwa-step-text">Confirme avec <strong>« Installer »</strong>.</p>
+        </div>
+        <div class="pwa-step">
+          <div class="pwa-step-badge">4</div>
+          <p class="pwa-step-text">C'est fait ! Ouvre <strong>FitTrack</strong> avec son icône sur ton écran d'accueil.</p>
+        </div>
       </div>
 
+      <div class="pwa-actions">
+        <button class="pwa-btn-primary" id="pwa-got-it">J'ai compris</button>
+      </div>
     </div>
   </div>
 
   <script>
-    (function() {
-      let deferredPrompt = null;
-      const ua = window.navigator.userAgent.toLowerCase();
-      const isIOS = /iphone|ipad|ipod/.test(ua) && !window.MSStream;
+    const ua = navigator.userAgent.toLowerCase();
+    const isIOS = /iphone|ipad|ipod/.test(ua);
+    const isInWebView = /instagram|fbav|fban|snapchat|line|whatsapp|tiktok/i.test(ua);
+    const isInStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
 
-      function isStandalone() {
-        return (
-          window.matchMedia('(display-mode: standalone)').matches ||
-          window.matchMedia('(display-mode: fullscreen)').matches ||
-          window.matchMedia('(display-mode: minimal-ui)').matches ||
-          window.navigator.standalone === true ||
-          document.referrer.includes('android-app://')
-        );
-      }
+    const modalOverlay = document.getElementById('pwa-modal-overlay');
+    const openGuideBtn = document.getElementById('pwa-open-guide-btn');
+    const closeBtn = document.getElementById('pwa-modal-close');
+    const gotItBtn = document.getElementById('pwa-got-it');
+    const webviewWarning = document.getElementById('pwa-webview-warning');
+    const copyLinkBtn = document.getElementById('pwa-copy-link');
 
-      function loadFlutterApp() {
-        const lockScreen = document.getElementById('pwa-lock-screen');
-        if (lockScreen) {
-          lockScreen.style.display = 'none';
-        }
-        // Load Flutter bootstrap dynamically only when running in standalone mode
-        const script = document.createElement('script');
-        script.src = 'flutter_bootstrap.js';
-        script.async = true;
-        document.body.appendChild(script);
-      }
+    // Default active tab based on OS
+    const tabs = document.querySelectorAll('.pwa-tab');
+    const steps = document.querySelectorAll('.pwa-steps');
 
-      function showLockScreen() {
-        const lockScreen = document.getElementById('pwa-lock-screen');
-        const androidArea = document.getElementById('android-install-area');
-        const iosArea = document.getElementById('ios-install-area');
-        const genericArea = document.getElementById('generic-install-area');
+    if (!isIOS) {
+      // Switch to Android tab by default if not iOS
+      tabs.forEach(t => t.classList.remove('active'));
+      steps.forEach(s => s.classList.remove('active'));
+      document.querySelector('[data-target="android-steps"]').classList.add('active');
+      document.getElementById('android-steps').classList.add('active');
+    }
 
-        if (lockScreen) lockScreen.style.display = 'flex';
+    // Show warning if in webview
+    if (isInWebView) {
+      webviewWarning.style.display = 'block';
+    }
 
-        if (isIOS) {
-          if (iosArea) iosArea.style.display = 'block';
-        } else {
-          // Listen for native PWA prompt
-          window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            if (androidArea) androidArea.style.display = 'block';
-          });
-
-          // If prompt doesn't fire within 800ms, fallback to showing install button anyway or generic instructions
-          setTimeout(() => {
-            if (deferredPrompt) {
-              if (androidArea) androidArea.style.display = 'block';
-            } else {
-              if (androidArea) androidArea.style.display = 'block';
-              if (genericArea) genericArea.style.display = 'block';
-            }
-          }, 800);
-        }
-      }
-
-      function showSuccessState() {
-        const promptContainer = document.getElementById('prompt-container');
-        const successContainer = document.getElementById('success-container');
-        if (promptContainer) promptContainer.style.display = 'none';
-        if (successContainer) successContainer.style.display = 'flex';
-
-        // Attempt closing browser window / tab
+    // Show modal automatically on first visit if not installed
+    window.addEventListener('load', () => {
+      if (!isInStandaloneMode && !localStorage.getItem('pwa_prompt_dismissed')) {
         setTimeout(() => {
-          try {
-            window.close();
-          } catch (e) {
-            console.log('window.close() not permitted by browser policy:', e);
-          }
-        }, 1200);
+          modalOverlay.style.display = 'flex';
+        }, 1500);
       }
+    });
 
-      // Check display mode
-      if (isStandalone()) {
-        loadFlutterApp();
-      } else {
-        showLockScreen();
+    // Open/Close handlers
+    openGuideBtn.addEventListener('click', () => {
+      modalOverlay.style.display = 'flex';
+    });
 
-        // Listen for installation completion
-        window.addEventListener('appinstalled', () => {
-          showSuccessState();
-        });
+    const closeModal = () => {
+      modalOverlay.style.display = 'none';
+      localStorage.setItem('pwa_prompt_dismissed', 'true');
+    };
 
-        // Setup button handlers
-        document.addEventListener('DOMContentLoaded', () => {
-          const installBtn = document.getElementById('pwa-install-btn');
-          const closeTabBtn = document.getElementById('pwa-close-tab-btn');
+    closeBtn.addEventListener('click', closeModal);
+    gotItBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
 
-          if (installBtn) {
-            installBtn.addEventListener('click', async () => {
-              if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') {
-                  showSuccessState();
-                }
-                deferredPrompt = null;
-              } else {
-                alert("Pour ajouter à l'écran d'accueil : Ouvrez le menu de votre navigateur (⋮) puis cliquez sur 'Ajouter à l'écran d'accueil' ou 'Installer l'application'.");
-              }
-            });
-          }
-
-          if (closeTabBtn) {
-            closeTabBtn.addEventListener('click', () => {
-              try {
-                window.close();
-              } catch (e) {}
-              window.location.href = "about:blank";
-            });
-          }
-        });
-      }
-
-      // If user switches to standalone mode dynamically
-      window.matchMedia('(display-mode: standalone)').addEventListener('change', (e) => {
-        if (e.matches) {
-          loadFlutterApp();
-        }
+    // Tab switching
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        steps.forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.getAttribute('data-target')).classList.add('active');
       });
-    })();
+    });
+
+    // Copy link
+    copyLinkBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        copyLinkBtn.textContent = '✅ Lien copié !';
+        setTimeout(() => { copyLinkBtn.textContent = '📋 Copier le lien'; }, 2000);
+      });
+    });
   </script>
+
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

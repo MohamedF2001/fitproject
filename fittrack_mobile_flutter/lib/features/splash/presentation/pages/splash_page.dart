@@ -22,7 +22,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   }
 
   Future<void> _checkAuthAndNavigate() async {
-    final minDelay = Future.delayed(const Duration(seconds: 2));
+    final minDelay = Future.delayed(const Duration(seconds: 9));
 
     final auth = ref.read(authProvider);
     if (auth.isAuthenticated) {

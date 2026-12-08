@@ -98,24 +98,30 @@ class _ExercisesPageState extends ConsumerState<ExercisesPage> {
                                     trailing: const Icon(Icons.chevron_right),
                                     onTap: () => showDialog<void>(
                                       context: context,
-                                      builder: (_) => AlertDialog(
+                                      builder: (dialogContext) => AlertDialog(
                                         title: Text(exercise.nameFr),
-                                        content: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            ExerciseDemo(
-                                              exerciseId: exercise.id,
-                                              height: 160,
-                                            ),
-                                            const SizedBox(height: 12),
-                                            Text(
-                                              exercise.descriptionFr.isEmpty
-                                                  ? 'Aucune description disponible.'
-                                                  : exercise.descriptionFr,
-                                            ),
-                                          ],
+                                        content: SizedBox(
+                                          width: MediaQuery.of(dialogContext).size.width * 0.8,
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              SizedBox(
+                                                width: double.infinity,
+                                                child: ExerciseDemo(
+                                                  exerciseId: exercise.id,
+                                                  height: 160,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 12),
+                                              Text(
+                                                exercise.descriptionFr.isEmpty
+                                                    ? 'Aucune description disponible.'
+                                                    : exercise.descriptionFr,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
